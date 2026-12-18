@@ -36,6 +36,19 @@ def P(base, *terms):
     return [round(a, 9) for a in v]
 
 
+def ortho(c, pts):
+    """Geschlossener rechtwinkliger Zug, jede Kante über ihre Lage zum Ursprung bemasst."""
+    l = c("sketch.line", points=pts, closed=True, infer=True)["created"]["curves"]
+    n = len(pts)
+    for i in range(n):
+        p, q = pts[i], pts[(i + 1) % n]
+        if p[0] == q[0]:
+            c("sketch.dimension", entities=["origin", f"{l[i]}.start"], type="horizontal", value=abs(p[0]))
+        else:
+            c("sketch.dimension", entities=["origin", f"{l[i]}.start"], type="vertical", value=abs(p[1]))
+    return l
+
+
 def done(c, name):
     s = c("sketch.solve")
     assert s["dof"] == 0, f"{name}: {s['dof']} Freiheitsgrade offen"
@@ -158,7 +171,7 @@ with sc.headless() as d:
     # Keil: Standfläche verlängert, Rückseite senkrecht dazu, Dach bis an die Oberkante der Platte
     fa, fb, fc = c("sketch.line", points=[f"{L[0]}.start", [-17.9, 45.5], [14.9, 36.7], f"{L[0]}.end"])["created"]["curves"]
     c("sketch.constraint.collinear", a=fa, b=L[9])
-    c("sketch.dimension", entities=[fa], value=15)
+    c("sketch.dimension", entities=[fa], value=17.5)                   # ESP + 2.5 Drahtraum + Wand
     c("sketch.constraint.perpendicular", a=fa, b=fb)
     c("sketch.dimension", entities=[fb], value=34)
     # Lasche für die Schraube: liegt in der Standebene, Oberkante = Innenkante der Bodenwand
@@ -185,7 +198,7 @@ with sc.headless() as d:
     done(c, "Rueck-Profil")
     c("solid.extrude", sketch="Rueck-Profil", profiles=[{"point": [0, 30]}],
       distance=77.6, direction="symmetric", body_name="Rueckteil", name="Rueckplatte")     # funktional: 78 - 2 x 0.2
-    c("solid.extrude", sketch="Rueck-Profil", profiles=[{"point": [0, 36]}], start_offset=-18, distance=33.5,
+    c("solid.extrude", sketch="Rueck-Profil", profiles=[{"point": [0, 36]}], start_offset=-16.5, distance=32,
       operation="join", targets=["Rueckteil"], name="Keil")
     c("solid.extrude", sketch="Rueck-Profil", profiles=[{"point": [-25, 11]}], distance=14, direction="symmetric",
       operation="join", targets=["Rueckteil"], name="Lasche")
@@ -196,42 +209,52 @@ with sc.headless() as d:
     # ---- ESP-Halterung: Skizzen im Tischsystem (Ursprung C = Standlinie ∩ Rückseite Z 31) ----
     # w: senkrecht zur Standfläche (nach oben, wenn die Anzeige steht), u: entlang der Standfläche nach hinten
     C0 = [0, CY, 31]
+    # ESP-Platine 23.7 x 18.2 x 1 (ohne Buchse, Buchse steht 1.8 vor): steht senkrecht, Bauteilseite nach vorne,
+    # 2.5 frei hinter und unter der Platine für überstehende Drahtenden (Platine u 11.5..12.5, w 5..23.2, X -10.95..12.75)
     c("sketch.create", plane={"origin": C0, "x_dir": list(W), "y_dir": list(U)}, name="ESP-Tasche")
-    tp = c("sketch.line", points=[[2.5, -2.5], [30, -2.5], [30, 5], [22.5, 12.5], [2.5, 12.5]], closed=True, infer=True)["created"]["curves"]
+    tp = c("sketch.line", points=[[2.5, -2.5], [32, -2.5], [32, 8], [25, 15], [2.5, 15]], closed=True, infer=True)["created"]["curves"]
     c("sketch.dimension", entities=["origin", f"{tp[0]}.start"], type="horizontal", value=2.5)    # Bodenwand
     c("sketch.dimension", entities=["origin", f"{tp[0]}.start"], type="vertical", value=2.5)
-    c("sketch.dimension", entities=[tp[0]], value=27.5)
-    c("sketch.dimension", entities=[tp[1]], value=7.5)
-    c("sketch.dimension", entities=[tp[3]], value=20)                # Dach 45°, druckbar ohne Brücke
-    c("sketch.dimension", entities=[tp[4]], value=15)                 # bis zur Keilrückwand (u 12.5)
+    c("sketch.dimension", entities=[tp[0]], value=29.5)
+    c("sketch.dimension", entities=[tp[1]], value=10.5)
+    c("sketch.dimension", entities=[tp[3]], value=22.5)              # Dach 45°, druckbar ohne Brücke
+    c("sketch.dimension", entities=[tp[4]], value=17.5)               # bis zur Keilrückwand (u 15)
     done(c, "ESP-Tasche")
-    c("solid.extrude", sketch="ESP-Tasche", distance=13, distance2=15.5, operation="cut", targets=["Rueckteil"], name="Tasche")
-    # Schnapphaken auf dem Taschenboden (Skizze x = u, y = X)
+    c("solid.extrude", sketch="ESP-Tasche", distance=13, distance2=14, operation="cut", targets=["Rueckteil"], name="Tasche")
+    # Schnapphaken auf dem Taschenboden (Skizze x = u, y = X): Federarm mit Anschlag hinter der Platine, Rastnase davor
     c("sketch.create", plane={"origin": P(C0, (2.5, W)), "x_dir": list(U), "y_dir": [1, 0, 0]}, name="Schnapphaken")
-    hb = rect(c, 9, -14.2, 12.2, -13)
-    nz = c("sketch.line", points=[[9, -13], [10.4, -12], [11.4, -12], [11.4, -13]], infer=True)["created"]["curves"]
-    c("sketch.constraint.coincident", a=f"{nz[0]}.start", b=f"{hb[2]}.end")
+    hb = ortho(c, [[8.5, -12.4], [14.7, -12.4], [14.7, -11.2], [8.5, -11.2]])       # Federarm 1.2 dick
+    nz = c("sketch.line", points=[f"{hb[3]}.start", [10, -10.2], [11.4, -10.2], [11.4, -11.2]], infer=True)["created"]["curves"]
     c("sketch.constraint.coincident", a=f"{nz[2]}.end", b=hb[2])
-    c("sketch.dimension", entities=["origin", f"{nz[0]}.end"], type="horizontal", value=10.4)
-    c("sketch.dimension", entities=["origin", f"{nz[1]}.start"], type="vertical", value=12)
-    c("sketch.dimension", entities=["origin", f"{nz[1]}.end"], type="horizontal", value=11.4)
+    ba = c("sketch.line", points=[[12.6, -11.2], [12.6, -10.2], [13.6, -10.2], [13.6, -11.2]], infer=True)["created"]["curves"]   # Anschlag hinter der Platine
+    c("sketch.constraint.coincident", a=f"{ba[0]}.start", b=hb[2])
+    c("sketch.constraint.coincident", a=f"{ba[2]}.end", b=hb[2])
+    c("sketch.dimension", entities=["origin", f"{ba[0]}.start"], type="horizontal", value=12.6)   # funktional: Platine 12.5 + 0.1
+    c("sketch.dimension", entities=["origin", f"{ba[1]}.start"], type="vertical", value=10.2)
+    c("sketch.dimension", entities=["origin", f"{ba[1]}.end"], type="horizontal", value=13.6)
+    c("sketch.dimension", entities=["origin", f"{nz[0]}.end"], type="horizontal", value=10)
+    c("sketch.dimension", entities=["origin", f"{nz[1]}.start"], type="vertical", value=10.2)
+    c("sketch.dimension", entities=["origin", f"{nz[1]}.end"], type="horizontal", value=11.4)  # funktional: Platine 11.5 - 0.1
     done(c, "Schnapphaken")
-    c("solid.extrude", sketch="Schnapphaken", profiles=[{"point": [10.6, -13.6]}], distance=18, operation="join", targets=["Rueckteil"], name="Federarm")
-    c("solid.extrude", sketch="Schnapphaken", profiles=[{"point": [10.8, -12.5]}], start_offset=15, distance=3, operation="join", targets=["Rueckteil"], name="Rastnase")
-    # Seitenwand USB: Haltelippen + runde Öffnung nach Buchsenkontur (Skizze x = w, y = u)
+    c("solid.extrude", sketch="Schnapphaken", profiles=[{"point": [11.5, -11.8]}], distance=20.7, operation="join", targets=["Rueckteil"], name="Federarm")
+    c("solid.extrude", sketch="Schnapphaken", profiles=[{"point": [10.7, -10.8]}, {"point": [13.1, -10.7]}], start_offset=17.7, distance=3, operation="join", targets=["Rueckteil"], name="Rastnase")
+    # Verrundung am Fuss des Federarms (Kerbspannung), R1
+    F0 = P(C0, (2.5, W))
+    c("solid.fillet", body="Rueckteil", radius=1, edges=[P(F0, (11.5, U), (-12.4, (1, 0, 0))), P(F0, (11.5, U), (-11.2, (1, 0, 0)))], name="Verrundung Federarm")
+    # Seitenwand USB: Führungen für das Platinenende + runde Öffnung nach Buchsenkontur (Skizze x = w, y = u)
     c("sketch.create", plane={"origin": P(C0, (13, (1, 0, 0))), "x_dir": list(W), "y_dir": list(U)}, name="USB")
-    rect(c, 2.5, 10.4, 4.5, 11.4)
-    rect(c, 18.5, 10.4, 20.5, 11.4)
-    sl = c("sketch.slot.center_to_center", p0=[8.5, 9.9], p1=[14.5, 9.9], width=7)
+    ortho(c, [[2.5, 10.4], [7, 10.4], [7, 11.4], [4.9, 11.4], [4.9, 12.6], [7, 12.6], [7, 15], [2.5, 15]])       # Schlitz 1.2, Auflage w 4.9
+    ortho(c, [[21.2, 10.4], [24.5, 10.4], [24.5, 15], [21.2, 15], [21.2, 12.6], [23.3, 12.6], [23.3, 11.4], [21.2, 11.4]])
+    sl = c("sketch.slot.center_to_center", p0=[11.1, 9.9], p1=[17.1, 9.9], width=7)
     c("sketch.constraint.horizontal", line=sl["centre_line"])
     c("sketch.dimension", entities=[sl["curves"][1]], type="diameter", value=7)       # Buchse 3.26 + Steckerkörper (max. 6.5)
     c("sketch.dimension", entities=[sl["centre_line"]], value=6)                     # Länge 13 (Buchse 8.94, Stecker max. 12.35)
-    c("sketch.dimension", entities=["origin", sl["middle"]], type="horizontal", value=11.5)   # Platinenmitte
+    c("sketch.dimension", entities=["origin", sl["middle"]], type="horizontal", value=14.1)   # funktional: Platinenmitte
     c("sketch.dimension", entities=["origin", sl["middle"]], type="vertical", value=9.9)      # funktional: Buchsenmitte
     done(c, "USB")
-    c("solid.extrude", sketch="USB", profiles=[{"point": [3.5, 10.9]}, {"point": [19.5, 10.9]}], distance=1, direction="negative",
-      operation="join", targets=["Rueckteil"], name="Haltelippen")
-    c("solid.extrude", sketch="USB", profiles=[{"point": [11.5, 9.9]}], distance=3, operation="cut", targets=["Rueckteil"], name="USB-Oeffnung")
+    c("solid.extrude", sketch="USB", profiles=[{"point": [3.5, 14]}, {"point": [24, 14]}], distance=1, direction="negative",
+      operation="join", targets=["Rueckteil"], name="Fuehrungen")
+    c("solid.extrude", sketch="USB", profiles=[{"point": [14.1, 9.9]}], distance=3, operation="cut", targets=["Rueckteil"], name="USB-Oeffnung")
     # Senkschraube M2 x 8 (ISO 7046), senkrecht zur Standfläche, Kopf bündig (Skizze x = X, y = -u)
     c("sketch.create", plane={"origin": C0, "x_dir": [1, 0, 0], "y_dir": [0, -S, -CO]}, name="Schraube")
     sp = c("sketch.circle.center", center=[0, 20.5], diameter=1.6)["created"]["curves"][0]
