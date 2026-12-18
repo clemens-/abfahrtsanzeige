@@ -5,7 +5,7 @@ Zwei Teile:
              Auflagen mit Zentrierstiften Ø2.2 in den LCD-Löchern, Schraubdom unten.
   Rückteil   ein Teil aus Rückplatte, schräger Bodenwand und Keil (Standfläche 15°).
              Oben mit einer Zunge in die Deckwand eingehängt, nach unten geklappt und
-             unten mit einer Schraube M2.5 x 10 (Senkkopf) gesichert. Klemmrippen drücken
+             unten mit einer Senkschraube M2 x 8 bündig in der Standfläche gesichert. Klemmrippen drücken
              die LCD-Platine gegen die Auflagen. Im Keil sitzt der ESP in einer
              Schnapphalterung, die USB-C-Buchse zeigt seitlich durch eine Langloch-Öffnung.
 
@@ -58,18 +58,26 @@ with sc.headless() as d:
 
     # ======================= FRONTTEIL =======================
     c("sketch.create", plane="YZ", name="Front-Profil")
-    c("sketch.line", points=[[23,0],[33,7],[33,31],[-28.3,31],[-33,13.5],[-33,7],[-23,0]], closed=True, infer=True)
-    c("sketch.constraint.symmetry", a="l1.start", b="l6.end", line="y")
-    c("sketch.constraint.symmetry", a="l1.end", b="l5.end", line="y")
-    c("sketch.constraint.collinear", a="l7", b="x")
-    c("sketch.dimension", entities=["l7"], value=46)
-    c("sketch.dimension", entities=["l1.end","l5.end"], type="horizontal", value=66)
+    # Unterseite = Standebene bis an die Fase: Lasche und Senkschraube liegen bündig darin
+    c("sketch.line", points=[[23, 0], [33, 7], [33, 31], [-28.3, 31], [-34.5, 8], [-23, 0]], closed=True, infer=True)
+    c("sketch.constraint.symmetry", a="l1.start", b="l5.end", line="y")
+    c("sketch.constraint.collinear", a="l6", b="x")
+    c("sketch.dimension", entities=["l6"], value=46)
+    c("sketch.dimension", entities=["origin", "l1.end"], type="horizontal", value=33)
     c("sketch.dimension", entities=["origin", "l1.end"], type="vertical", value=7)
     c("sketch.dimension", entities=["origin", "l2.end"], type="vertical", value=31)
-    c("sketch.dimension", entities=["origin", "l4.end"], type="vertical", value=13.5)
-    c("sketch.dimension", entities=["l4", "l5"], type="angle", value=15)
+    # untere Fase spiegelbildlich zur oberen (Hilfslinie bis Y -33 / Z 7), läuft bis auf die Standebene
+    hm = c("sketch.line", points=["l5.end", [-33, 7]], construction=True)["created"]["curves"][0]
+    c("sketch.constraint.symmetry", a=f"{hm}.end", b="l1.end", line="y")
+    c("sketch.constraint.coincident", a="l4.end", b=hm)
+    # Standebene: 15° geneigt, durch Y -33 / Z 13.5 (Unterkante der LCD-Platine + Wand)
+    dp = c("sketch.point", point=[-33, 13.5])["created"]["points"][0]
+    c("sketch.constraint.coincident", a=dp, b="l4")
+    c("sketch.dimension", entities=["origin", dp], type="horizontal", value=33)
+    c("sketch.dimension", entities=["origin", dp], type="vertical", value=13.5)
+    c("sketch.dimension", entities=["l4", "l2"], type="angle", value=15)
     # Streifen der schrägen Bodenwand (gehört zum Rückteil) – wird nach dem Schalen herausgeschnitten
-    s = c("sketch.line", points=["l3.end", [-25.5, 31], [-30, 13.5], "l4.end"], infer=True)["created"]
+    s = c("sketch.line", points=["l3.end", [-25.5, 31], [-30, 13.5], dp], infer=True)["created"]
     sa, sb, sc_ = s["curves"]
     c("sketch.constraint.coincident", a=f"{sa}.end", b="l3")
     c("sketch.dimension", entities=["origin", f"{sa}.end"], type="horizontal", value=25.5)
@@ -119,7 +127,7 @@ with sc.headless() as d:
 
     # Aussparung für die Lasche des Rückteils
     c("sketch.create", plane="YZ", name="Laschen-Aussparung")
-    rect(c, -34, 8, -30.1, 13.5)                         # -30.1: funktional (Lasche -30.4 + 0.3)
+    rect(c, -35, 8.9, -30.1, 13.5)                         # -30.1: funktional (Lasche -30.4 + 0.3)
     done(c, "Laschen-Aussparung")
     c("solid.extrude", sketch="Laschen-Aussparung", distance=14.6, direction="symmetric", operation="cut",
       targets=["Frontteil"], name="Aussparung")
@@ -150,12 +158,12 @@ with sc.headless() as d:
     c("sketch.dimension", entities=[fa], value=15)
     c("sketch.constraint.perpendicular", a=fa, b=fb)
     c("sketch.constraint.coincident", a=f"{fb}.end", b=L[0])
-    # Lasche für die Schraube: unter die Platine, Oberkante = Innenkante der Bodenwand
-    rr = c("sketch.line", points=[f"{L[8]}.start", [-30.4, 8.5], [-34.4, 8.5], f"{L[9]}.start"], infer=True)["created"]
+    # Lasche für die Schraube: liegt in der Standebene, Oberkante = Innenkante der Bodenwand
+    rr = c("sketch.line", points=[f"{L[8]}.start", [-30.4, 9.2], [-34.2, 9.2], f"{L[9]}.start"], infer=True)["created"]
     ta, tb, tcc = rr["curves"]
     c("sketch.constraint.vertical", line=ta)
     c("sketch.constraint.collinear", a=tcc, b=L[9])
-    c("sketch.dimension", entities=["origin", f"{ta}.end"], type="vertical", value=8.5)
+    c("sketch.dimension", entities=["origin", f"{ta}.end"], type="vertical", value=9.2)           # funktional: Aussparung 8.9 + 0.3
     # Klemmrippen: drücken die LCD-Platine (Rückseite Z 13.6) mit 0.2 Vorspannung an die Auflagen
     ra = c("sketch.line", points=[[30, 26], [30, 13.4], [25, 13.4], [16.5, 28.5]], infer=True)["created"]["curves"]
     c("sketch.constraint.coincident", a=f"{ra[0]}.start", b=L[4])
@@ -221,16 +229,16 @@ with sc.headless() as d:
     c("solid.extrude", sketch="USB", profiles=[{"point": [3.5, 10.9]}, {"point": [19.5, 10.9]}], distance=1, direction="negative",
       operation="join", targets=["Rueckteil"], name="Haltelippen")
     c("solid.extrude", sketch="USB", profiles=[{"point": [11.5, 9.9]}], distance=3, operation="cut", targets=["Rueckteil"], name="USB-Oeffnung")
-    # Schraube M2.5 x 10 Senkkopf, senkrecht zur Standfläche (Skizze x = X, y = -u)
+    # Senkschraube M2 x 8 (ISO 7046), senkrecht zur Standfläche, Kopf bündig (Skizze x = X, y = -u)
     c("sketch.create", plane={"origin": C0, "x_dir": [1, 0, 0], "y_dir": [0, -S, -CO]}, name="Schraube")
-    sp = c("sketch.circle.center", center=[0, 20], diameter=2.1)["created"]["curves"][0]
+    sp = c("sketch.circle.center", center=[0, 20.5], diameter=1.6)["created"]["curves"][0]
     c("sketch.constraint.coincident", a=f"{sp}.center", b="y")
-    c("sketch.dimension", entities=["origin", f"{sp}.center"], type="vertical", value=20)
-    c("sketch.dimension", entities=[sp], type="diameter", value=2.1)              # Kernloch M2.5
+    c("sketch.dimension", entities=["origin", f"{sp}.center"], type="vertical", value=20.5)
+    c("sketch.dimension", entities=[sp], type="diameter", value=1.6)              # Kernloch M2
     done(c, "Schraube")
-    c("solid.hole", sketch="Schraube", points=[f"{sp}.center"], diameter=2.9, type="countersink", cs_diameter=5.2, cs_angle=90,
+    c("solid.hole", sketch="Schraube", points=[f"{sp}.center"], diameter=2.4, type="countersink", cs_diameter=4, cs_angle=90,
       depth=3.5, targets=["Rueckteil"], name="Senkbohrung")
-    c("solid.extrude", sketch="Schraube", start_offset=3.5, distance=7, operation="cut", targets=["Frontteil"], name="Kernloch")
+    c("solid.extrude", sketch="Schraube", start_offset=3.5, distance=6, operation="cut", targets=["Frontteil"], name="Kernloch")
 
     # Druckflächen: Frontteil auf der Front, Rückteil auf der Standfläche
     c("body.print_face", body="Frontteil", point=[0, 20, 0])
