@@ -10,13 +10,13 @@ Eine Abfahrtsanzeige für den Schreibtisch oder die Wand, im Stil von tramli. Ei
 |---|---|
 | `firmware/abfahrtsanzeige/` | Arduino-Sketch (WLAN, API-Abfrage, Anzeige) |
 | `gehaeuse/` | Gehäuse aus SolidCraft 0.66: `.sc` (SolidCraft), `.step`, `.3mf`, Skript `gehaeuse.py` |
-| `gehaeuse/stl/` | `frontschale.stl` und `deckel.stl`, schon in Druckposition |
+| `gehaeuse/stl/` | `frontteil.stl` und `keil.stl`, schon in Druckposition |
 
 ## Teile
 
 - LCD 2004 (HD44780-kompatibel, hier 2004CD1660Y) mit PCF8574-I2C-Modul
 - Waveshare ESP32-C6-Zero
-- 4 Senkkopfschrauben M2,5 × 25 (ISO 10642 / DIN 7991)
+- 4 Zylinderschrauben M2,5 × 20 (ISO 4762 / DIN 912)
 - USB-C-Kabel und Netzteil (5 V)
 
 ## Verdrahtung
@@ -38,21 +38,23 @@ Bibliotheken: `LiquidCrystal_I2C` und `ArduinoJson` (Version 7). Board: «ESP32C
 
 ## Gehäuse
 
-Aussenmasse 104 × 66 × 31 mm, zwei Teile, beide ohne Stützmaterial druckbar:
+![Seitenansicht](gehaeuse/bilder/ansicht_seite.png)
 
-- **Frontschale:** wird mit dem Sichtfenster nach unten gedruckt. Das Display wird an vier Domen festgeschraubt.
-- **Deckel:** wird mit der Rückseite nach unten gedruckt. Er hat zwei Schlüssellöcher zum Aufhängen (60 mm Abstand), eine Halterung für den ESP und Klemmdome, die die LCD-Platine halten.
+Strangprofil im Stil von tramli: grosse 45°-Fasen oben und unten an der Front, das Hinterteil ist ein Keil. Auf dessen Unterseite steht die Anzeige um 15° nach hinten geneigt auf dem Tisch. Die Rückwand des Keils steht dabei senkrecht und hat zwei Schlüssellöcher (60 mm Abstand) für die Wandmontage; an der Wand zeigt die Anzeige dann leicht nach unten. Der USB-C-Stecker führt rechts (von vorne gesehen) seitlich hinaus.
 
-Das USB-C-Kabel kommt unten an der Rückkante heraus.
+Aussenmasse 104 × 66 mm, Standfläche 104 × 34 mm, Tiefe 31 mm oben bis 46 mm unten. Zwei Teile, beide ohne Stützmaterial druckbar:
 
-**Druck:** PETG oder PLA, 0,2 mm Schichthöhe, 4 Perimeter, 15 % Infill.
+- **Frontteil:** wird mit der Sichtseite nach unten gedruckt. Das Display liegt mit dem Rahmen an der Front an.
+- **Keil:** wird auf der Rückwand liegend gedruckt. Er enthält die Halterung für den ESP, die USB-C-Öffnung, die Schlüssellöcher und vier Klemmdome, die die LCD-Platine gegen die Frontdome drücken.
+
+**Druck:** PETG oder PLA, 0,2 mm Schichthöhe, 4 Perimeter, 15 % Infill. Über der USB-Öffnung entsteht eine kurze Brücke (13,5 mm).
 
 **Montage:**
-1. ESP mit der Bauteilseite nach vorne in die Halterung im Deckel legen, USB-C nach unten, und mit einem Tropfen Heisskleber fixieren.
-2. Display mit dem Rahmen voran in die Frontschale legen.
-3. Deckel aufsetzen und mit den vier M2,5-Schrauben durch die LCD-Platine in die Frontdome schrauben.
+1. ESP mit der Bauteilseite nach vorne in die Halterung an der Rückwand des Keils legen, USB-C zur rechten Seitenwand, und mit einem Tropfen Heisskleber fixieren.
+2. Kabel direkt an das I2C-Modul löten, Display mit dem Rahmen voran in das Frontteil legen.
+3. Keil aufsetzen und mit den vier M2,5-Schrauben durch Keil und LCD-Platine in die Frontdome schrauben. Die beiden unteren Schrauben erreicht man durch Nuten in der Standfläche.
 
-**Vor dem Druck nachmessen:** Das Gehäuse geht von Standardmassen eines LCD2004 aus: Platine 98 × 60 mm, Lochabstand 93 × 55 mm, Rahmenhöhe über der Platine 9,5 mm, I2C-Modul höchstens 12 mm hoch. Weichen die Masse ab, die Werte oben in `gehaeuse/gehaeuse.py` ändern und neu erzeugen:
+**Vor dem Druck nachmessen:** Das Gehäuse geht von Standardmassen eines LCD2004 aus: Platine 98 × 60 mm, Lochabstand 93 × 55 mm, Rahmenhöhe über der Platine 9,5 mm, I2C-Modul höchstens 12 mm hoch. Weichen die Masse ab, die Werte oben in `gehaeuse/gehaeuse.py` ändern (dort auch Neigung `STAND_DEG`) und neu erzeugen:
 
 ```sh
 pip install "solidcraft==0.66.*"
