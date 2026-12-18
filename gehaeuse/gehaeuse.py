@@ -241,6 +241,16 @@ with sc.headless() as d:
     # Verrundung am Fuss des Federarms (Kerbspannung), R1
     F0 = P(C0, (2.5, W))
     c("solid.fillet", body="Rueckteil", radius=1, edges=[P(F0, (11.5, U), (-12.4, (1, 0, 0))), P(F0, (11.5, U), (-11.2, (1, 0, 0)))], name="Verrundung Federarm")
+    # Steg in der Mitte hinter der Platine (Lötpads liegen an den Längsrändern), Unterseite 45° (Skizze x = w, y = u)
+    c("sketch.create", plane={"origin": C0, "x_dir": list(W), "y_dir": list(U)}, name="Steg")
+    sg = c("sketch.line", points=[[13.6, 12.6], [14.6, 12.6], [14.6, 15], [11.2, 15]], closed=True, infer=True)["created"]["curves"]
+    c("sketch.dimension", entities=["origin", f"{sg[0]}.start"], type="horizontal", value=13.6)
+    c("sketch.dimension", entities=["origin", f"{sg[0]}.start"], type="vertical", value=12.6)    # funktional: Platine 12.5 + 0.1
+    c("sketch.dimension", entities=[sg[0]], value=1)
+    c("sketch.dimension", entities=["origin", f"{sg[2]}.start"], type="vertical", value=15)      # Keilrückwand
+    c("sketch.dimension", entities=[sg[3], sg[2]], type="angle", value=45)
+    done(c, "Steg")
+    c("solid.extrude", sketch="Steg", distance=11.5, distance2=10, operation="join", targets=["Rueckteil"], name="Steg")
     # Seitenwand USB: Führungen für das Platinenende + runde Öffnung nach Buchsenkontur (Skizze x = w, y = u)
     c("sketch.create", plane={"origin": P(C0, (13, (1, 0, 0))), "x_dir": list(W), "y_dir": list(U)}, name="USB")
     ortho(c, [[2.5, 10.4], [7, 10.4], [7, 11.4], [4.9, 11.4], [4.9, 12.6], [7, 12.6], [7, 15], [2.5, 15]])       # Schlitz 1.2, Auflage w 4.9

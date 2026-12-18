@@ -57,7 +57,9 @@ Aussenmasse 83 × 54,5 mm, Tiefe 31 mm plus Keil (gesamt 48 mm). Die untere Fase
 
 ![Schnitt durch die Schraube](gehaeuse/bilder/schnitt_schraube.png)
 
-**ESP-Halterung:** Der ESP (Platine 23,7 × 18,2 mm ohne Buchse) steht im Keil senkrecht, Bauteilseite nach vorne, USB-C zur Seite. Hinter und unter der Platine bleiben 2,5 mm frei für überstehende Drahtenden. Auf der USB-Seite steckt das Platinenende in zwei C-förmigen Führungen an den Ecken (Schlitz 1,2 mm, ausserhalb der Lötpads). Auf der anderen Seite rastet ein Federarm mit Rastnase ein, ein Anschlag hinter der Platine hält den Abstand zur Rückwand. Die Öffnung für den Stecker ist ein Langloch 13 × 7 mm, das der Kontur der Buchse folgt (gleiche Mitte, gleiche Form, rundum 2 mm grösser), damit auch der Steckerkörper (nach USB-C-Norm höchstens 12,35 × 6,5 mm) durch die 2,5 mm dicke Wand bis an die Buchse reicht.
+**ESP-Halterung:** Der ESP (Platine 23,7 × 18,2 mm ohne Buchse) steht im Keil senkrecht, Bauteilseite nach vorne, USB-C zur Seite. Hinter und unter der Platine bleiben 2,5 mm frei für überstehende Drahtenden. Auf der USB-Seite steckt das Platinenende in zwei C-förmigen Führungen an den Ecken (Schlitz 1,2 mm, ausserhalb der Lötpads). Auf der anderen Seite rastet ein Federarm mit Rastnase ein, ein Anschlag hinter der Platine hält den Abstand zur Rückwand. In der Mitte stützt ein waagrechter Steg die Platine von hinten, zwischen den Lötpads an den Rändern.
+
+![ESP-Halterung](gehaeuse/bilder/esp_halterung.png) Die Öffnung für den Stecker ist ein Langloch 13 × 7 mm, das der Kontur der Buchse folgt (gleiche Mitte, gleiche Form, rundum 2 mm grösser), damit auch der Steckerkörper (nach USB-C-Norm höchstens 12,35 × 6,5 mm) durch die 2,5 mm dicke Wand bis an die Buchse reicht.
 
 **Federarm:** 1,2 mm dick, 20,7 mm lang, am Fuss mit R1 verrundet. Beim Einrasten biegt er sich 0,75 mm durch, das gibt am Fuss 0,37 % Dehnung (PETG etwa 7 MPa, mit Kerbfaktor 1,3 der Verrundung etwa 10 MPa; ohne Verrundung wären es mit Kerbfaktor 2,5 etwa 18 MPa). Weil der Arm stehend gedruckt wird, liegt die Biegespannung quer zu den Schichten. Mit Verrundung bleibt sie bei etwa der Hälfte der Schichthaftung. Die Rastkraft liegt bei etwa 0,6 N. PETG ist hier zäher als PLA.
 
@@ -70,7 +72,7 @@ Aussenmasse 83 × 54,5 mm, Tiefe 31 mm plus Keil (gesamt 48 mm). Die untere Fase
 4. Rückteil mit der Zunge oben in die Nut einhängen und nach unten zuklappen.
 5. Senkschraube M2 × 8 von unten durch die Lasche in den Schraubdom drehen.
 
-**CAD:** `abfahrtsanzeige_gehaeuse.sc` ist vollständig bemasst: jede Skizze ist bestimmt, die Masse liegen im 0,5-mm-Raster. Funktionale Ausnahmen sind im Skript kommentiert (Spiel 0,2 bis 0,3 mm, Klemmmass 13,4, Stift 3,6, Kernloch 1,6, Buchsenmitte 9,9, Platinenlage im Keil, Federarm und Rastnase). Die Skizzen der ESP-Halterung liegen im Tischsystem mit Ursprung an der hinteren Kante der Standfläche. 30 Einträge im Verlauf (9 Skizzen, 21 Features). `gehaeuse/gehaeuse.py` erzeugt die Datei neu:
+**CAD:** `abfahrtsanzeige_gehaeuse.sc` ist vollständig bemasst: jede Skizze ist bestimmt, die Masse liegen im 0,5-mm-Raster. Funktionale Ausnahmen sind im Skript kommentiert (Spiel 0,2 bis 0,3 mm, Klemmmass 13,4, Stift 3,6, Kernloch 1,6, Buchsenmitte 9,9, Platinenlage im Keil, Federarm und Rastnase). Die Skizzen der ESP-Halterung liegen im Tischsystem mit Ursprung an der hinteren Kante der Standfläche. 32 Einträge im Verlauf (10 Skizzen, 22 Features). `gehaeuse/gehaeuse.py` erzeugt die Datei neu:
 
 ```sh
 pip install "solidcraft==0.66.*"
