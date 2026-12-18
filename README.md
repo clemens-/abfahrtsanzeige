@@ -14,7 +14,7 @@ Eine Abfahrtsanzeige für den Schreibtisch oder die Wand, im Stil von tramli. Ei
 
 ## Teile
 
-- LCD 2004 (HD44780-kompatibel, hier 2004CD1660Y) mit PCF8574-I2C-Modul
+- LCD 2004 in kompakter Bauform (HD44780-kompatibel, hier 2004CD1660Y, Platine 77 × 47 mm) mit PCF8574-I2C-Modul
 - Waveshare ESP32-C6-Zero
 - 1 Senkschraube M2 × 8 (ISO 7046 / DIN 965)
 - USB-C-Kabel und Netzteil (5 V)
@@ -40,18 +40,18 @@ Bibliotheken: `LiquidCrystal_I2C` und `ArduinoJson` (Version 7). Board: «ESP32C
 
 ![Seitenansicht](gehaeuse/bilder/ansicht_seite.png) ![Rückseite](gehaeuse/bilder/ansicht_hinten.png)
 
-Profil im Stil von tramli mit flachen 35°-Fasen oben und unten an der Front. Die Anzeige steht um 15° nach hinten geneigt auf dem Tisch. Hinten stützt ein schmaler Keil (33,5 mm), der nur so breit ist, wie der ESP es braucht. Der USB-C-Stecker führt seitlich aus dem Keil und bleibt von vorne verdeckt. Von vorne gesehen liegt der USB-Anschluss links.
+Profil im Stil von tramli mit flachen 38°-Fasen oben und unten an der Front. Die Anzeige steht um 15° nach hinten geneigt auf dem Tisch. Hinten stützt ein schmaler Keil (33,5 mm), der nur so breit ist, wie der ESP es braucht. Der USB-C-Stecker führt seitlich aus dem Keil und bleibt von vorne verdeckt. Von vorne gesehen liegt der USB-Anschluss links.
 
-Aussenmasse 104 × 67,5 mm, Tiefe 31 mm plus Keil (gesamt 45,5 mm). Die untere Fase läuft bis auf die Standebene, so ist die ganze Unterseite eine glatte Fläche. Zwei Teile, beide ohne Stützmaterial druckbar:
+Aussenmasse 83 × 61 mm, Tiefe 31 mm plus Keil (gesamt 45,5 mm). Die untere Fase läuft bis auf die Standebene, so ist die ganze Unterseite eine glatte Fläche. Zwei Teile, beide ohne Stützmaterial druckbar:
 
 | Teil | Druckseite | Inhalt |
 |---|---|---|
-| Frontteil | Sichtseite | Fenster 79 × 27 mm, vier Auflagen mit Zentrierstiften für die LCD-Platine, Tasche für die Einhängezunge, Schraubdom unten |
+| Frontteil | Sichtseite | Fenster 62 × 24 mm, vier Auflagen mit Zentrierstiften für die LCD-Platine, Tasche für die Einhängezunge, Schraubdom unten |
 | Rückteil | Standfläche | Rückplatte, schräge Bodenwand und Keil in einem Teil; Einhängezunge oben, Lasche mit Senkbohrung unten, vier Klemmrippen, ESP-Halterung mit USB-C-Öffnung |
 
 ![Rückteil von innen](gehaeuse/bilder/rueckteil_innen.png)
 
-**Display:** Die vier Löcher der LCD-Platine dienen nur noch zur Lage: Stifte Ø2,2 auf den Auflagen greifen hinein. Geschraubt wird das Display nicht mehr. Beim Schliessen drücken vier Klemmrippen am Rückteil die Platine mit 0,2 mm Vorspannung gegen die Auflagen.
+**Display:** Die vier Löcher der LCD-Platine dienen nur noch zur Lage: Stifte Ø3,6 auf den Auflagen greifen hinein (Löcher Ø4 auf 70 × 40 mm). Geschraubt wird das Display nicht mehr. Beim Schliessen drücken vier Klemmrippen am Rückteil die Platine mit 0,2 mm Vorspannung gegen die Auflagen.
 
 **Rückteil:** Oben greift eine Zunge über die ganze Breite in eine Nut unter der Deckwand. Das Rückteil wird dort eingehängt und nach unten zugeklappt. Unten sitzt eine Lasche bündig in einer Aussparung des Frontteils. Eine Senkschraube M2 × 8 von der Standfläche her hält sie fest und verhindert so das Aufklappen. Der Kopf liegt versenkt, nichts steht über die Standfläche hinaus.
 
@@ -75,4 +75,4 @@ pip install "solidcraft==0.66.*"
 python gehaeuse/gehaeuse.py gehaeuse/
 ```
 
-**Vor dem Druck nachmessen:** Das Gehäuse geht von Standardmassen eines LCD2004 aus: Platine 98 × 60 × 1,6 mm, Lochabstand 93 × 55 mm, Rahmenhöhe über der Platine 9,5 mm, I2C-Modul höchstens 12 mm hoch. Beim ESP32-C6-Zero: Platine 25,5 × 18 × 1 mm, Buchse 8,94 × 3,26 mm.
+**Masse des Displays:** Platine 77 × 47 × 1,6 mm, Löcher Ø4 auf 70 × 40 mm, Rahmenhöhe über der Platine 9,5 mm (nachgemessen). Aus dem Datenblatt der Bauform (Winstar WH2004D): Sichtbereich 60 × 22 mm mittig, Glas 32,6 mm hoch. Angenommen: Glas höchstens so breit wie die Platine und mittig, I2C-Modul höchstens 12 mm hoch. Beim ESP32-C6-Zero: Platine 25,5 × 18 × 1 mm, Buchse 8,94 × 3,26 mm.
