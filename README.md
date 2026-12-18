@@ -42,7 +42,7 @@ Bibliotheken: `LiquidCrystal_I2C` und `ArduinoJson` (Version 7). Board: «ESP32C
 
 Profil im Stil von tramli mit flachen 38°-Fasen oben und unten an der Front. Die Anzeige steht um 15° nach hinten geneigt auf dem Tisch. Hinten stützt ein schmaler Keil (33,5 mm), der nur so breit ist, wie der ESP es braucht. Der USB-C-Stecker führt seitlich aus dem Keil und bleibt von vorne verdeckt. Von vorne gesehen liegt der USB-Anschluss links.
 
-Aussenmasse 83 × 61 mm, Tiefe 31 mm plus Keil (gesamt 45,5 mm). Die untere Fase läuft bis auf die Standebene, so ist die ganze Unterseite eine glatte Fläche. Zwei Teile, beide ohne Stützmaterial druckbar:
+Aussenmasse 83 × 54,5 mm, Tiefe 31 mm plus Keil (gesamt 45,5 mm). Die untere Fase läuft bis auf die Standebene, so ist die ganze Unterseite eine glatte Fläche. Zwei Teile, beide ohne Stützmaterial druckbar:
 
 | Teil | Druckseite | Inhalt |
 |---|---|---|
