@@ -221,7 +221,7 @@ Ist das WLAN nicht erreichbar, öffnet die Anzeige ein eigenes WLAN «Abfahrtsan
 
 ![Seitenansicht](gehaeuse/bilder/ansicht_seite.png) ![Rückseite](gehaeuse/bilder/ansicht_hinten.png)
 
-Profil im Stil von tramli mit flachen 38°-Fasen oben und unten an der Front. Die Anzeige steht um 15° nach hinten geneigt auf dem Tisch. Hinten stützt ein schmaler Keil (33,5 mm), der nur so breit ist, wie der ESP es braucht. Der USB-C-Stecker führt seitlich aus dem Keil und bleibt von vorne verdeckt. Von vorne gesehen liegt der USB-Anschluss links.
+Profil im Stil von tramli mit flachen 38°-Fasen oben und unten an der Front. Die Anzeige steht um 15° nach hinten geneigt auf dem Tisch. Hinten stützt ein schmaler Keil (32 mm), der nur so breit ist, wie der ESP es braucht. Der USB-C-Stecker führt seitlich aus dem Keil und bleibt von vorne verdeckt. Von vorne gesehen liegt der USB-Anschluss links.
 
 Aussenmasse 83 × 54,5 mm, Tiefe 31 mm plus Keil (gesamt 48 mm). Die untere Fase läuft bis auf die Standebene, so ist die ganze Unterseite eine glatte Fläche. Zwei Teile, beide ohne Stützmaterial druckbar:
 
@@ -238,7 +238,7 @@ Aussenmasse 83 × 54,5 mm, Tiefe 31 mm plus Keil (gesamt 48 mm). Die untere Fase
 
 ![Schnitt durch die Schraube](gehaeuse/bilder/schnitt_schraube.png)
 
-**ESP-Halterung:** Der ESP (Platine 23,7 × 18,2 mm ohne Buchse) steht im Keil senkrecht, Bauteilseite nach vorne, USB-C zur Seite. Hinter und unter der Platine bleiben 2,5 mm frei für überstehende Drahtenden. Auf der USB-Seite steckt das Platinenende in zwei C-förmigen Führungen an den Ecken (Schlitz 1,2 mm, ausserhalb der Lötpads). Auf der anderen Seite rastet ein Federarm mit Rastnase ein, ein Anschlag hinter der Platine hält den Abstand zur Rückwand. In der Mitte stützt ein waagrechter Steg die Platine von hinten, zwischen den Lötpads an den Rändern.
+**ESP-Halterung:** Der ESP (Platine 23,7 × 18,2 mm ohne Buchse) steht im Keil senkrecht, Bauteilseite nach vorne, USB-C zur Seite. Hinter und unter der Platine bleiben 2,5 mm frei für überstehende Drahtenden. Auf der USB-Seite steckt das Platinenende in zwei C-förmigen Führungen an den Ecken (Schlitz 2,0 mm für die 1,6 mm dicke Platine, ausserhalb der Lötpads). Der Schlitzgrund ist mit R1 ausgerundet statt scharfkantig: die Platinenkanten liegen auf dem Bogen auf, so dass auch eine vom Drucker verrundete Innenecke die Platine nicht klemmt. Auf der anderen Seite rastet ein Federarm mit Rastnase ein (0,45 mm Luft zur Platinenkante, 0,1 mm zur Platinenfläche), ein Anschlag hinter der Platine hält den Abstand zur Rückwand. In der Mitte stützt ein waagrechter Steg die Platine von hinten, zwischen den Lötpads an den Rändern.
 
 ![ESP-Halterung](gehaeuse/bilder/esp_halterung.png) Die Öffnung für den Stecker ist ein Langloch 13 × 7 mm, das der Kontur der Buchse folgt (gleiche Mitte, gleiche Form, rundum 2 mm grösser), damit auch der Steckerkörper (nach USB-C-Norm höchstens 12,35 × 6,5 mm) durch die 2,5 mm dicke Wand bis an die Buchse reicht.
 
@@ -253,11 +253,11 @@ Aussenmasse 83 × 54,5 mm, Tiefe 31 mm plus Keil (gesamt 48 mm). Die untere Fase
 4. Rückteil mit der Zunge oben in die Nut einhängen und nach unten zuklappen.
 5. Senkschraube M2 × 8 von unten durch die Lasche in den Schraubdom drehen.
 
-**CAD:** `abfahrtsanzeige_gehaeuse.sc` ist vollständig bemasst: jede Skizze ist bestimmt, die Masse liegen im 0,5-mm-Raster. Funktionale Ausnahmen sind im Skript kommentiert (Spiel 0,2 bis 0,3 mm, Klemmmass 13,4, Stift 3,6, Kernloch 1,6, Buchsenmitte 9,9, Platinenlage im Keil, Federarm und Rastnase). Die Skizzen der ESP-Halterung liegen im Tischsystem mit Ursprung an der hinteren Kante der Standfläche. 32 Einträge im Verlauf (10 Skizzen, 22 Features). `gehaeuse/gehaeuse.py` erzeugt die Datei neu:
+**CAD:** `abfahrtsanzeige_gehaeuse.sc` ist vollständig bemasst: jede Skizze ist bestimmt, die Masse liegen im 0,5-mm-Raster. Funktionale Ausnahmen sind im Skript kommentiert (Spiel 0,2 bis 0,3 mm, Klemmmass 13,4, Stift 3,6, Kernloch 1,6, Buchsenmitte 9,3, Schlitz 2,0, Platinenlage im Keil, Federarm und Rastnase). Die Skizzen der ESP-Halterung liegen im Tischsystem mit Ursprung an der hinteren Kante der Standfläche. 32 Einträge im Verlauf (10 Skizzen, 22 Features). `gehaeuse/gehaeuse.py` erzeugt die Datei neu:
 
 ```sh
 pip install "solidcraft==0.66.*"
 python gehaeuse/gehaeuse.py gehaeuse/
 ```
 
-**Masse des Displays:** Platine 77 × 47 × 1,6 mm, Löcher Ø4 auf 70 × 40 mm, Rahmenhöhe über der Platine 9,5 mm (nachgemessen). Sichtbereich 60 × 22 mm mittig (bestätigt). Aus dem Datenblatt der Bauform (Winstar WH2004D): Glas 32,6 mm hoch. Angenommen: Glas höchstens so breit wie die Platine und mittig, I2C-Modul höchstens 12 mm hoch. Beim ESP32-C6-Zero: Platine 23,7 × 18,2 mm ohne Buchse (nachgemessen), angenommen 1 mm dick, Buchse 8,94 × 3,26 mm und 1,8 mm vorstehend.
+**Masse des Displays:** Platine 77 × 47 × 1,6 mm, Löcher Ø4 auf 70 × 40 mm, Rahmenhöhe über der Platine 9,5 mm (nachgemessen). Sichtbereich 60 × 22 mm mittig (bestätigt). Aus dem Datenblatt der Bauform (Winstar WH2004D): Glas 32,6 mm hoch. Angenommen: Glas höchstens so breit wie die Platine und mittig, I2C-Modul höchstens 12 mm hoch. Beim ESP32-C6-Zero: Platine 23,7 × 18,2 mm ohne Buchse (nachgemessen), 1,6 mm dick, Buchse 8,94 × 3,26 mm und 1,8 mm vorstehend.
